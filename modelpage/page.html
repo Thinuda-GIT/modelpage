@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{csp}}">
+<title>{{title}}</title>
+<meta name="description" content="{{about}}">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='{{color}}'/%3E%3Cpath d='M7 22 13 13l5 5 7-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>{{css}}</style>
+</head>
+<body>
+<main id="main">
+  <header>
+    <h1>{{title}}</h1>
+    <p>{{about}}</p>
+  </header>
+  <div class="work">
+    <form id="form" autocomplete="off" novalidate aria-label="Your values"></form>
+    <section class="answer" id="answer" aria-label="Answer">
+      <div id="result"></div>
+      <div id="why"></div>
+    </section>
+  </div>
+  <section id="try" aria-label="Change one thing"></section>
+  <footer id="facts"></footer>
+  <p class="unseen" id="live" role="status"></p>
+</main>
+<a class="strip" id="strip" href="#answer" hidden></a>
+<noscript><p>This page needs JavaScript to work out the answer.</p></noscript>
+<script type="application/json" id="data">{{data}}</script>
+<script>{{js}}</script>
+</body>
+</html>

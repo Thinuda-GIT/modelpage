@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'sha256-YhzwLZblnNuA/zQufmEb2PXXHtKAtFSX54F37uluarI='; script-src 'sha256-AlgilpymXkq3CMf1nPCgAr0g8/+a3HvhBvwa4gxLN2c='; base-uri 'none'; form-action 'none'">
+<title>What is this flat worth?</title>
+<meta name="description" content="An example with made-up flats. Change a value and watch the price move.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%239a3412'/%3E%3Cpath d='M7 22 13 13l5 5 7-10' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>:root {
+  color-scheme: light;
+  --accent: #9a3412;
+  --paper: oklch(98.5% 0.003 250);
+  --panel: color-mix(in oklab, var(--accent) 9%, white);
+  --ink: oklch(24% 0.02 255);
+  --soft: oklch(45% 0.02 255);
+  --rule: oklch(86% 0.01 255);
+  --edge: oklch(60% 0.015 255);
+  --warn: oklch(47% 0.13 50);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", sans-serif;
+}
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { overflow-x: clip; }
+body { background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--font); }
+main { max-width: 1080px; margin-inline: auto; padding: clamp(24px, 5vw, 56px) clamp(16px, 4vw, 40px) 96px; display: grid; gap: clamp(28px, 4vw, 48px); grid-template-columns: minmax(0, 1fr); }
+h1, h2 { line-height: 1.15; letter-spacing: -0.015em; font-weight: 650; overflow-wrap: break-word; min-width: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); }
+h2 { font-size: 1.15rem; letter-spacing: 0; }
+header p { margin-top: 10px; max-width: 62ch; font-size: 1.1rem; color: var(--soft); }
+header p:empty { display: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.work { display: grid; gap: clamp(24px, 4vw, 48px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+form { display: grid; gap: 18px 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); align-items: start; }
+.field { display: grid; gap: 5px; }
+.field.wide { grid-column: 1 / -1; }
+.field label { font-weight: 600; overflow-wrap: anywhere; }
+.field input, .field select, .field textarea, #pick { width: 100%; min-height: 46px; padding: 9px 12px; background: white; border: 1px solid var(--edge); border-radius: 6px; }
+.field textarea { min-height: 140px; resize: vertical; }
+.field small { font-size: 0.875rem; line-height: 1.4; color: var(--soft); }
+.field small.odd { color: var(--warn); font-weight: 600; }
+.tips { grid-column: 1 / -1; color: var(--soft); }
+.plain { grid-column: 1 / -1; justify-self: start; min-height: 44px; padding: 0; background: none; border: 0; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.plain:hover { text-decoration-thickness: 2px; }
+
+.answer { position: sticky; top: 16px; display: grid; gap: 26px; padding: clamp(20px, 3vw, 32px); background: var(--panel); border-radius: 12px; scroll-margin-top: 16px; }
+.says { color: var(--soft); }
+.big { margin-top: 2px; font-size: clamp(2.1rem, 5vw, 3.2rem); line-height: 1.08; font-weight: 650; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.note { margin-top: 10px; }
+.note.odd { color: var(--warn); font-weight: 600; }
+.bars { list-style: none; padding: 0; margin-top: 16px; display: grid; gap: 10px; }
+.bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 12px; }
+.bars b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bars i { grid-column: 1 / -1; display: block; height: 8px; border-radius: 0 4px 4px 0; background: color-mix(in oklab, var(--accent) 22%, white); }
+.bars i span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--accent); }
+#why:empty { display: none; }
+#why ul { list-style: none; padding: 0; margin-top: 10px; display: grid; gap: 8px; }
+#why li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-top: 8px; border-top: 1px solid color-mix(in oklab, var(--accent) 25%, white); }
+#why li b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#why li small { grid-column: 1 / -1; font-size: 0.875rem; color: var(--soft); }
+#why p { margin-top: 6px; color: var(--soft); }
+
+#try { display: grid; gap: 14px; padding-top: 26px; border-top: 1px solid var(--rule); }
+#try > div:first-child { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+#pick { width: auto; max-width: 100%; font-weight: 600; }
+.shows { color: var(--soft); }
+.shows:empty { display: none; }
+#plot { position: relative; }
+#plot svg { display: block; width: 100%; height: 246px; }
+#plot text { font: 0.8125rem var(--font); fill: var(--soft); font-variant-numeric: tabular-nums; }
+#plot .grid { stroke: var(--rule); }
+#plot .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+#plot .at { stroke: var(--edge); }
+#plot .dot { fill: var(--accent); stroke: var(--paper); stroke-width: 2; }
+#slide { position: absolute; bottom: 0; height: 28px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+.pickers { display: grid; gap: 8px; }
+.pickers button { display: grid; grid-template-columns: minmax(0, 14rem) minmax(0, 1fr) 6.5rem; gap: 14px; align-items: center; min-height: 44px; padding: 4px 10px; text-align: left; background: none; border: 1px solid transparent; border-radius: 6px; cursor: pointer; }
+.pickers button:hover { border-color: var(--rule); }
+.pickers button[aria-pressed="true"] { border-color: var(--edge); font-weight: 600; }
+.pickers i { display: block; height: 12px; border-radius: 0 4px 4px 0; background: var(--accent); min-width: 2px; }
+.pickers b { font-weight: inherit; text-align: right; font-variant-numeric: tabular-nums; }
+
+footer { display: grid; gap: 8px; padding-top: 26px; border-top: 1px solid var(--rule); color: var(--soft); }
+footer p { max-width: 70ch; }
+footer h2 { color: var(--ink); }
+footer a { color: inherit; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.strip { display: none; }
+
+@media (max-width: 760px) {
+  .work { grid-template-columns: minmax(0, 1fr); }
+  .answer { position: static; }
+  .strip { position: fixed; inset: auto 0 0; display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 56px; padding: 8px 16px; background: var(--ink); color: white; text-decoration: none; }
+  .strip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .strip u { flex: none; text-underline-offset: 0.2em; }
+  .pickers button { grid-template-columns: minmax(0, 1fr) auto; }
+  .pickers i { grid-column: 1 / -1; grid-row: 2; }
+}
+@media print { .strip, .plain { display: none; } }
+</style>
+</head>
+<body>
+<main id="main">
+  <header>
+    <h1>What is this flat worth?</h1>
+    <p>An example with made-up flats. Change a value and watch the price move.</p>
+  </header>
+  <div class="work">
+    <form id="form" autocomplete="off" novalidate aria-label="Your values"></form>
+    <section class="answer" id="answer" aria-label="Answer">
+      <div id="result"></div>
+      <div id="why"></div>
+    </section>
+  </div>
+  <section id="try" aria-label="Change one thing"></section>
+  <footer id="facts"></footer>
+  <p class="unseen" id="live" role="status"></p>
+</main>
+<a class="strip" id="strip" href="#answer" hidden></a>
+<noscript><p>This page needs JavaScript to work out the answer.</p></noscript>
+<script type="application/json" id="data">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</script>
+<script>'use strict';
+// Runs a model described by convert.py. No libraries, no network. Every op takes an array and returns an array.
+
+const Engine = (() => {
+  const { exp, log, sqrt, abs, fround, tanh } = Math;
+  const sum = a => { let s = 0; for (const v of a) s += v; return s; };
+  const best = a => { let k = 0; for (let i = 1; i < a.length; i++) if (a[i] > a[k]) k = i; return k; };
+  const sigmoid = z => 1 / (1 + exp(-z));
+  const softmax = z => { const m = Math.max(...z), e = z.map(v => exp(v - m)), s = sum(e); return e.map(v => v / s); };
+  const share = p => { const s = sum(p); return s ? p.map(v => v / s) : p.map(() => 1 / p.length); };
+  const missing = v => v === null || v === undefined || Number.isNaN(v);
+
+  const LINK = {
+    id: z => z,
+    sign: z => [-z[0], z[0]],
+    exp: z => z.map(exp),
+    logistic: z => z.map(sigmoid),
+    sigmoid: z => { const p = sigmoid(z[0]); return [1 - p, p]; },
+    sigmoid2: z => { const p = sigmoid(2 * z[0]); return [1 - p, p]; },
+    softmax,
+    // Very sure scores all round to the same probability, so keep the highest one in front.
+    ovr: z => { const p = share(z.map(sigmoid)); p[best(z)] *= 1 + 2 * Number.EPSILON; return p; },
+  };
+
+  const MAPS = {
+    log, exp, sqrt, tanh, log1p: Math.log1p, log2: Math.log2, log10: Math.log10, expm1: Math.expm1, cbrt: Math.cbrt,
+    absolute: abs, sin: Math.sin, cos: Math.cos, tan: Math.tan, square: v => v * v, negative: v => -v, reciprocal: v => 1 / v,
+  };
+
+  const ACT = { identity: v => v, logistic: sigmoid, tanh, relu: v => v > 0 ? v : 0 };
+
+  const dot = (w, x) => { let s = 0; for (let j = 0; j < w.length; j++) if (w[j] !== 0) s += w[j] * x[j]; return s; };
+
+  function leaf(tree, x, f32, lt) {
+    let i = 0;
+    while (tree.f[i] >= 0) {
+      let v = x[tree.f[i]];
+      let left;
+      if (missing(v)) left = tree.m ? tree.m[i] : 0;
+      else { if (f32) v = fround(v); left = lt ? v < tree.t[i] : v <= tree.t[i]; }
+      i = left ? tree.l[i] : tree.r[i];
+    }
+    return tree.v[tree.t[i]];
+  }
+
+  // --- Text, matching scikit-learn's word splitting -------------------------------------------
+
+  function tokens(n, text) {
+    text = String(text ?? '');
+    if (n.lower) text = text.toLowerCase();
+    if (n.accents) {
+      text = text.normalize('NFKD').replace(/\p{M}/gu, '');
+      if (n.accents === 'ascii') text = text.replace(/[^\x00-\x7f]/g, '');
+    }
+    const [lo, hi] = n.n, out = [];
+    if (n.by === 'word') {
+      n.stopSet ||= new Set(n.stop);
+      const words = (text.match(/[\p{L}\p{N}_]{2,}/gu) || []).filter(w => !n.stopSet.has(w));
+      for (let k = lo; k <= hi; k++) for (let i = 0; i + k <= words.length; i++) out.push(words.slice(i, i + k).join(' '));
+      return out;
+    }
+    text = text.replace(/\s\s+/g, ' ');
+    if (n.by === 'char') {
+      const c = [...text];
+      for (let k = lo; k <= hi; k++) for (let i = 0; i + k <= c.length; i++) out.push(c.slice(i, i + k).join(''));
+      return out;
+    }
+    for (const word of text.split(/\s+/).filter(Boolean)) {
+      const c = [' ', ...word, ' '];
+      for (let k = lo; k <= hi; k++) {
+        out.push(c.slice(0, k).join(''));
+        let i = 0;
+        while (i + k < c.length) { i++; out.push(c.slice(i, i + k).join('')); }
+        if (i === 0) break; // a word shorter than k counts once
+      }
+    }
+    return out;
+  }
+
+  function weigh(n, v) {
+    if (n.sub) v = v.map(c => c ? log(c) + 1 : 0);
+    if (n.idf) v = v.map((c, i) => c * n.idf[i]);
+    return n.norm ? OPS.norm({ p: n.norm }, v) : v;
+  }
+
+  // --- Support vector machines ----------------------------------------------------------------
+
+  function kernels(n, x) {
+    return n.sv.map(s => {
+      if (n.kernel === 'rbf') { let d = 0; for (let j = 0; j < s.length; j++) d += (s[j] - x[j]) ** 2; return exp(-n.g * d); }
+      let k = 0; for (let j = 0; j < s.length; j++) k += s[j] * x[j];
+      return n.kernel === 'linear' ? k : n.kernel === 'poly' ? (n.g * k + n.c0) ** n.d : tanh(n.g * k + n.c0);
+    });
+  }
+
+  const OPS = {
+    pipe: (n, x) => { for (const s of n.steps) x = run(s, x); return x; },
+    columns: (n, x) => n.parts.flatMap(p => {
+      const cols = p.cols ? p.cols.map(i => x[i]) : x;
+      const y = p.do ? run(p.do, cols) : cols;
+      return !p.w || p.w === 1 ? y : y.map(v => v * p.w);
+    }),
+    take: (n, x) => n.i.map(i => x[i]),
+    scale: (n, x) => x.map((v, i) => (missing(v) ? NaN : (v - n.c[i]) / n.s[i])),
+    diag: (n, x) => x.map((v, i) => {
+      if (missing(v)) return NaN;
+      v = v * n.a[i] + n.b[i];
+      return n.lo === null ? v : Math.min(n.hi, Math.max(n.lo, v));
+    }),
+    affine: (n, x) => n.rows.map((r, i) => { let s = n.b[i]; for (const [j, a] of r) s += a * (missing(x[j]) ? NaN : x[j]); return s; }),
+    impute: (n, x) => {
+      const gone = v => (n.miss === null ? missing(v) : v === n.miss);
+      return [...n.keep.map((i, k) => (gone(x[i]) ? n.fill[k] : x[i])), ...n.flags.map(i => (gone(x[i]) ? 1 : 0))];
+    },
+    table: (n, x) => {
+      const y = n.base.slice();
+      n.cols.forEach((c, j) => {
+        const v = missing(x[j]) ? null : x[j];
+        c.index ||= new Map(c.keys.map((k, i) => [typeof k + k, i]));
+        const add = c.add[c.index.get(typeof v + v)] ?? c.other;
+        if (!add) throw new Error('Unknown choice: ' + v);
+        for (const [i, d] of add) y[i] = d === null ? NaN : y[i] + d;
+      });
+      return y;
+    },
+    map: (n, x) => x.map(MAPS[n.f]),
+    above: (n, x) => x.map(v => (v > n.t ? 1 : 0)),
+    poly: (n, x) => n.terms.map(t => { let p = 1; for (const [j, k] of t) p *= x[j] ** k; return p; }),
+    power: (n, x) => x.map((v, i) => {
+      const l = n.l[i];
+      if (n.box) return l === 0 ? log(v) : (v ** l - 1) / l;
+      if (v >= 0) return l === 0 ? Math.log1p(v) : ((v + 1) ** l - 1) / l;
+      return l === 2 ? -Math.log1p(-v) : -(((1 - v) ** (2 - l) - 1) / (2 - l));
+    }),
+    bins: (n, x) => n.edges.flatMap((e, j) => {
+      let b = 0;
+      while (b < e.length - 2 && x[j] >= e[b + 1]) b++;
+      return n.hot ? e.slice(1).map((_, i) => (i === b ? 1 : 0)) : [b];
+    }),
+    norm: (n, x) => {
+      const s = n.p === 'l2' ? sqrt(sum(x.map(v => v * v))) : n.p === 'l1' ? sum(x.map(abs)) : Math.max(...x.map(abs));
+      return s ? x.map(v => v / s) : x;
+    },
+    text: (n, x) => {
+      n.index ||= new Map(n.words.map((w, i) => [w, i]));
+      const v = new Array(n.words.length).fill(0);
+      for (const t of tokens(n, x[0])) { const i = n.index.get(t); if (i !== undefined) v[i]++; }
+      return weigh(n, n.binary ? v.map(c => (c ? 1 : 0)) : v);
+    },
+    tfidf: (n, x) => weigh(n, x),
+
+    linear: (n, x) => LINK[n.link](n.W.map((w, k) => n.b[k] + dot(w, x))),
+    quad: (n, x) => LINK[n.link](n.m.map((m, k) => {
+      let d = 0;
+      for (let j = 0; j < m.length; j++) d += ((x[j] - m[j]) * n.a[k][j]) ** 2;
+      return n.c[k] - d / 2;
+    })),
+    trees: (n, x) => {
+      const got = n.trees.map(t => leaf(t, x, n.f32, n.lt));
+      if (n.how === 'mean') {
+        if (!Array.isArray(got[0])) return [sum(got) / got.length];
+        return got[0].map((_, k) => sum(got.map(g => g[k])) / got.length);
+      }
+      const raw = n.init.slice();
+      got.forEach((v, i) => { raw[n.group ? n.group[i] : i % n.k] += n.rate * v; });
+      return LINK[n.link](raw);
+    },
+    svm: (n, x) => {
+      const k = kernels(n, x);
+      if (!n.n) return [dot(n.dual[0], k) + n.b[0]];
+      const start = n.n.map((_, i) => sum(n.n.slice(0, i))), votes = n.n.map(() => 0);
+      let p = 0;
+      for (let i = 0; i < n.n.length; i++) for (let j = i + 1; j < n.n.length; j++) {
+        let d = n.b[p++];
+        for (let s = 0; s < n.n[i]; s++) d += n.dual[j - 1][start[i] + s] * k[start[i] + s];
+        for (let s = 0; s < n.n[j]; s++) d += n.dual[i][start[j] + s] * k[start[j] + s];
+        votes[d > 0 ? i : j]++;
+      }
+      return votes;
+    },
+    knn: (n, x) => {
+      const near = n.X.map((r, i) => {
+        let d = 0;
+        for (let j = 0; j < r.length; j++) { const a = abs(r[j] - x[j]); d = n.p === 0 ? Math.max(d, a) : d + a ** n.p; }
+        return [n.p === 0 ? d : d ** (1 / n.p), i];
+      }).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, n.k);
+      const exact = near.some(([d]) => d === 0);
+      const w = near.map(([d]) => (!n.far ? 1 : exact ? (d === 0 ? 1 : 0) : 1 / d));
+      if (!n.classes) return [sum(near.map(([, i], q) => n.y[i] * w[q])) / sum(w)];
+      const votes = new Array(n.classes).fill(0);
+      near.forEach(([, i], q) => { votes[n.y[i]] += w[q]; });
+      return share(votes);
+    },
+    mlp: (n, x) => {
+      n.W.forEach((W, l) => {
+        x = W.map((w, k) => dot(w, x) + n.b[l][k]);
+        if (l < n.W.length - 1) x = x.map(ACT[n.act]);
+      });
+      return LINK[n.link](x);
+    },
+    const: n => n.v,
+    average: (n, x) => {
+      const got = n.parts.map((p, i) => run(p, n.cols ? n.cols[i].map(c => x[c]) : x)), w = sum(n.w);
+      return got[0].map((_, k) => sum(got.map((g, i) => g[k] * n.w[i])) / w);
+    },
+    vote: (n, x) => {
+      let votes = null;
+      n.parts.forEach((p, i) => {
+        const y = run(p, n.cols ? n.cols[i].map(c => x[c]) : x);
+        votes ||= y.map(() => 0);
+        votes[best(y)] += n.w[i];
+      });
+      return share(votes);
+    },
+    stack: (n, x) => {
+      const y = n.parts.flatMap(p => {
+        const o = run(p.do, x);
+        return p.take === 'best' ? [best(o)] : p.take === 'last' ? [o[o.length - 1]] : o;
+      });
+      return run(n.final, n.pass ? [...y, ...x] : y);
+    },
+    ada: (n, x) => {
+      const got = n.parts.map(p => run(p, x)), w = sum(n.w), K = n.classes;
+      if (K) {
+        const d = new Array(K).fill(0);
+        got.forEach((g, i) => { const b = best(g); for (let k = 0; k < K; k++) d[k] += (k === b ? n.w[i] : -n.w[i] / (K - 1)) / w; });
+        return softmax(d.map(v => v / (K - 1)));
+      }
+      const order = got.map((g, i) => [g[0], i]).sort((a, b) => a[0] - b[0]);
+      let c = 0;
+      for (const [v, i] of order) { c += n.w[i]; if (c >= 0.5 * w) return [v]; }
+      return [order[order.length - 1][0]];
+    },
+    ovr: (n, x) => {
+      const p = n.parts.map(q => { const o = run(q, x); return o[o.length - 1]; });
+      if (p.length === 1) return n.out === 'proba' ? [1 - p[0], p[0]] : [-p[0], p[0]];
+      return n.out === 'proba' ? share(p) : p;
+    },
+    calibrated: (n, x) => {
+      const all = n.parts.map(p => {
+        const o = run(p.do, x), one = p.curves.length === 1;
+        const y = p.curves.map((c, k) => {
+          let v = one ? o[o.length - 1] : o[k];
+          if (c.logit) { v = Math.min(1 - Number.EPSILON, Math.max(Number.EPSILON, v)); v = log(v / (1 - v)); }
+          if (!c.x) return sigmoid(-(c.a * v + c.b));
+          if (v <= c.x[0]) return c.y[0];
+          for (let i = 1; i < c.x.length; i++) if (v <= c.x[i]) return c.y[i - 1] + (c.y[i] - c.y[i - 1]) * (v - c.x[i - 1]) / (c.x[i] - c.x[i - 1]);
+          return c.y[c.y.length - 1];
+        });
+        return one ? [1 - y[0], y[0]] : share(y);
+      });
+      return all[0].map((_, k) => sum(all.map(a => a[k])) / all.length);
+    },
+  };
+
+  function run(node, x) {
+    const op = OPS[node.op];
+    if (!op) throw new Error('Unknown step: ' + node.op);
+    return op(node, x);
+  }
+
+  return { run, best, tokens, missing };
+})();
+
+if (typeof module !== 'undefined') module.exports = Engine;
+
+(async () => {
+  const $ = id => document.getElementById(id);
+  const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+  const svg = (tag, attrs, text) => {
+    const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  const stop = text => { $('main').replaceChildren(el('h1', { textContent: 'No answer' }), el('p', { textContent: text })); $('strip').hidden = true; };
+
+  if (!window.DecompressionStream) return stop('This page needs a newer browser. Any browser from 2023 or later works.');
+  const bytes = Uint8Array.from(atob($('data').textContent.trim()), c => c.charCodeAt(0));
+  const P = JSON.parse(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  const ask = x => Engine.run(P.model, x);
+
+  // Before giving any answer, check this browser gets the same results as the original model.
+  const near = (a, b) => Math.abs(a - b) <= P.close * Math.max(1, Math.abs(b));
+  const same = P.probes.every((x, i) => {
+    const got = ask(x), want = P.expect[i];
+    return P.kind === 'class' && !P.sure ? Engine.best(got) === want[0] : want.every((w, k) => near(got[k], w));
+  });
+  if (!same) return stop('This page does not give the same answers as the original model, so it will not answer at all. Please tell the person who made it.');
+
+  const isClass = P.kind === 'class', inputs = P.inputs;
+  const number = (v, d) => (d < 0 ? Math.round(v * 10 ** d) / 10 ** d : v).toLocaleString(undefined, { maximumFractionDigits: Math.max(0, d) });
+  const value = (f, v) => (f.decimals === 0 && f.min >= 1000 && f.max < 2200 ? String(Math.round(v)) : number(v, f.decimals)); // years
+  const percent = p => (p > 0 && p < 0.005 ? 'under 1%' : p < 1 && p > 0.995 ? 'over 99%' : Math.round(p * 100) + '%');
+  const money = v => P.unit.replace('{}', number(v, P.decimals));
+  const show = (i, v) => {
+    const f = inputs[i];
+    if (v === null) return 'not known';
+    if (f.kind === 'choice') return f.choices.find(c => c[0] === v)?.[1] ?? String(v);
+    return typeof v === 'number' ? value(f, v) : String(v);
+  };
+  const x = inputs.map(f => f.typical);
+  const wordy = inputs.length === 1 && inputs[0].kind === 'text';
+
+  // --- The form -------------------------------------------------------------------------------
+
+  const fields = inputs.map((f, i) => {
+    if (f.kind === 'unused') return null; // a column the model ignores keeps its place in the row
+    const id = 'f' + i;
+    let box;
+    if (f.kind === 'choice') {
+      box = el('select', { id }, ...f.choices.map((c, k) => el('option', { value: k, textContent: c[1] })));
+      if (f.blank) box.append(el('option', { value: '', textContent: 'not known' }));
+    } else if (f.kind === 'text') box = el('textarea', { id });
+    else box = el('input', { id, type: 'number', step: f.decimals ? 10 ** -f.decimals : 1 });
+    const range = f.kind === 'number' ? `${value(f, f.min)} to ${value(f, f.max)}` : '';
+    const small = el('small', { id: id + 'h', textContent: [f.help, range].filter(Boolean).join(' ') });
+    box.setAttribute('aria-describedby', small.id);
+    box.addEventListener('input', () => {
+      if (f.kind === 'choice') x[i] = box.value === '' ? null : f.choices[box.value][0];
+      else if (f.kind === 'text') x[i] = box.value;
+      else x[i] = box.value === '' || !Number.isFinite(box.valueAsNumber) ? null : box.valueAsNumber;
+      update();
+    });
+    const wrap = el('div', { className: 'field' + (f.kind === 'text' ? ' wide' : '') }, el('label', { htmlFor: id, textContent: f.label }), box, small);
+    return { wrap, box, small, text: small.textContent };
+  });
+  const fill = i => {
+    if (!fields[i]) return;
+    const f = inputs[i], b = fields[i].box;
+    b.value = x[i] === null ? '' : f.kind === 'choice' ? f.choices.findIndex(c => c[0] === x[i]) : x[i];
+  };
+  const reset = el('button', { type: 'button', className: 'plain', textContent: wordy ? 'Clear' : 'Put the typical values back' });
+  reset.addEventListener('click', () => { inputs.forEach((f, i) => { x[i] = f.typical; fill(i); }); update(); });
+  const tips = [
+    inputs.some(f => f.kind === 'number') ? 'Under each box is the range the model has seen.' : '',
+    inputs.some(f => f.kind === 'number' && f.blank) ? `Leave a box empty if you do not know it${inputs.every(f => f.kind !== 'number' || f.blank) ? '' : ', if the page lets you'}.` : '',
+  ].filter(Boolean).join(' ');
+  $('form').append(...(tips ? [el('p', { className: 'tips', textContent: tips })] : []), ...fields.filter(Boolean).map(f => f.wrap), reset);
+  $('form').addEventListener('submit', e => e.preventDefault());
+  inputs.forEach((_, i) => fill(i));
+
+  // --- The answer -----------------------------------------------------------------------------
+
+  let slow, spoken;
+  function update() {
+    const odd = [];
+    let gap = null;
+    inputs.forEach((f, i) => {
+      if (!fields[i]) return;
+      const { small, text, box } = fields[i];
+      const out = f.kind === 'number' && x[i] !== null && (x[i] < f.min || x[i] > f.max);
+      if (out) odd.push(f.label);
+      const empty = x[i] === null && !f.blank;
+      if (empty) gap ??= f.label;
+      small.className = out || empty ? 'odd' : '';
+      small.textContent = out ? `Outside what the model saw (${value(f, f.min)} to ${value(f, f.max)}).` : empty ? 'Needs a number.' : text;
+      if (f.kind === 'number') box.setAttribute('aria-invalid', empty);
+    });
+    const blankText = inputs.some((f, i) => f.kind === 'text' && !x[i].trim()) && wordy;
+    clearTimeout(slow);
+    if (gap || blankText) {
+      const say = gap ? `Fill in “${gap}” to get an answer.` : 'Type or paste some text to get an answer.';
+      $('result').replaceChildren(el('p', { className: 'says', textContent: say }));
+      $('why').replaceChildren(); $('try').hidden = true; $('strip').hidden = true;
+      return;
+    }
+    const y = ask(x), k = isClass ? Engine.best(y) : 0;
+    const big = isClass ? P.classes[k] : money(y[0]);
+    const parts = [el('p', { className: 'says', textContent: isClass ? 'The model says' : `The model’s guess for ${P.target}` }), el('p', { className: 'big', textContent: big })];
+    if (isClass && P.sure) {
+      const order = y.map((p, c) => [p, c]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+      parts.push(el('ul', { className: 'bars' }, ...order.slice(0, 6).map(([p, c]) => {
+        const bar = el('span', {}); bar.style.width = p * 100 + '%';
+        return el('li', {}, el('span', { textContent: P.classes[c] }), el('b', { textContent: percent(p) }), el('i', {}, bar));
+      })));
+      if (order.length > 6) parts.push(el('p', { className: 'note', textContent: `${order.length - 6} more are less likely.` }));
+    } else if (isClass) parts.push(el('p', { className: 'note', textContent: 'This kind of model cannot say how sure it is.' }));
+    if (odd.length) parts.push(el('p', { className: 'note odd', textContent: `Be careful: ${odd.length === 1 ? `“${odd[0]}” is` : `${odd.length} values are`} outside what the model has seen, so this is a wild guess.` }));
+    $('result').replaceChildren(...parts);
+    const short = big + (P.sure ? ', ' + percent(y[k]) : '');
+    $('strip').hidden = false;
+    $('strip').replaceChildren(el('span', { textContent: short }), el('u', { textContent: 'See why' }));
+    clearTimeout(spoken); spoken = setTimeout(() => { $('live').textContent = short; }, 700);
+    slow = setTimeout(() => { why(y, k); whatIf(k); }, 40);
+  }
+
+  // What the number means for one possible row: the guess, how sure it is of class k, or nothing.
+  const score = (y, k) => (!isClass ? y[0] : P.sure ? y[k] : null);
+  const signed = d => (d > 0 ? '+' : '−') + (isClass ? Math.round(Math.abs(d) * 100) + ' points' : money(Math.abs(d)));
+
+  function why(y, k) {
+    const now = score(y, k);
+    if (now === null) return $('why').replaceChildren();
+    let moves;
+    if (wordy) {
+      const words = [...new Set(x[0].match(/[\p{L}\p{M}\p{N}_'’]+/gu) || [])].slice(0, 200);
+      moves = words.map(w => {
+        const rest = x[0].replace(/[\p{L}\p{M}\p{N}_'’]+/gu, m => (m === w ? ' ' : m));
+        return { name: w, d: now - score(ask([rest]), k) };
+      });
+    } else moves = inputs.map((f, i) => {
+      if (x[i] === f.typical) return { d: 0 };
+      const other = x.slice(); other[i] = f.typical;
+      return { name: f.label, d: now - score(ask(other), k), note: f.kind === 'text' ? '' : `${show(i, x[i])}, typical is ${show(i, f.typical)}` };
+    });
+    const small = isClass ? 0.005 : 0.5 * 10 ** -P.decimals;
+    moves = moves.filter(m => Math.abs(m.d) >= small).sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, 6);
+    const head = el('h2', { textContent: 'What moved this answer' });
+    if (!moves.length) {
+      return $('why').replaceChildren(head, el('p', { textContent: wordy ? 'No single word stands out.' : x.every((v, i) => v === inputs[i].typical) ? 'These are typical values. Change them to yours and see what matters.' : 'No single value stands out.' }));
+    }
+    $('why').replaceChildren(head, el('ul', {}, ...moves.map(m => el('li', {}, el('span', { textContent: wordy ? `“${m.name}”` : m.name }), el('b', { textContent: signed(m.d) }), ...(m.note ? [el('small', { textContent: m.note })] : [])))),
+      el('p', { textContent: wordy ? 'How much the answer changes without that word.' : 'How much the answer changes compared with the typical value.' }));
+  }
+
+  // --- Change one thing -----------------------------------------------------------------------
+
+  const withValue = (i, v) => { const o = x.slice(); o[i] = v; return ask(o); };
+  const usable = inputs.map((f, i) => i).filter(i => inputs[i].kind === 'choice' ? inputs[i].choices.length > 1 : inputs[i].kind === 'number' && inputs[i].max > inputs[i].min);
+  const pick = el('select', { id: 'pick' }, ...usable.map(i => el('option', { value: i, textContent: inputs[i].label })));
+  const plot = el('div', { id: 'plot' }), says = el('p', {}), shows = el('p', { className: 'shows' });
+  $('try').append(el('div', {}, el('h2', { textContent: 'What if I change' }), pick), shows, plot, says);
+  pick.setAttribute('aria-label', 'Value to change');
+  pick.addEventListener('change', update);
+  pick.value = usable.map(i => {
+    const f = inputs[i], tries = f.kind === 'choice' ? f.choices.map(c => c[0]) : [0, 1, 2, 3, 4].map(q => f.min + (f.max - f.min) * q / 4);
+    const ys = tries.map(v => withValue(i, v)), k = isClass ? Engine.best(ask(x)) : 0, s = ys.map(y => score(y, k));
+    return [i, new Set(ys.map(Engine.best)).size * (isClass ? 10 : 0) + (s[0] === null ? 0 : Math.max(...s) - Math.min(...s))];
+  }).reduce((a, b) => (b[1] > a[1] ? b : a), [usable[0], -1])[0];
+  let slide = null, width = 0;
+  new ResizeObserver(() => { if (plot.clientWidth !== width) update(); }).observe(plot);
+
+  function whatIf(k) {
+    $('try').hidden = !usable.length;
+    if (!usable.length) return;
+    const i = +pick.value, f = inputs[i];
+    width = plot.clientWidth;
+    shows.textContent = isClass ? (P.sure ? `How sure the model is of “${P.classes[k]}”` : '') : `The model’s guess for ${P.target}`;
+    if (f.kind === 'choice') return choices(i, k);
+    const step = 10 ** -f.decimals, wide = Math.round((f.max - f.min) / step);
+    const n = Math.min(80, wide), at = q => (q === n ? f.max : +(f.min + Math.round(wide * q / n) * step).toFixed(f.decimals));
+    const xs = Array.from({ length: n + 1 }, (_, q) => at(q));
+    const ys = xs.map(v => withValue(i, v));
+    const flips = isClass ? turns(i, k, xs, ys, f) : [];
+    if (isClass && !P.sure) {
+      plot.replaceChildren(); slide = null;
+    } else draw(i, xs, ys.map(y => score(y, k)), f, isClass ? P.classes[k] : P.target);
+    says.textContent = flips.length ? flips.join(' ') : isClass ? `Changing only this never changes the answer from “${P.classes[k]}”.` : 'Drag the slider to try other values. Everything else stays as you set it.';
+  }
+
+  // Walk away from the current value in both directions until the answer changes, then close in on the point.
+  function turns(i, k, xs, ys, f) {
+    if (x[i] === null) return [];
+    const out = [];
+    for (const dir of [-1, 1]) {
+      const path = xs.map((v, q) => [v, Engine.best(ys[q])]).filter(([v]) => (v - x[i]) * dir > 0);
+      if (dir < 0) path.reverse();
+      const hit = path.findIndex(([, c]) => c !== k);
+      if (hit < 0) continue;
+      let good = hit ? path[hit - 1][0] : x[i], bad = path[hit][0];
+      for (let r = 0; r < 40 && Math.abs(bad - good) > 10 ** -f.decimals * 1.01; r++) {
+        const mid = +((good + bad) / 2).toFixed(f.decimals);
+        if (mid === good || mid === bad) break;
+        if (Engine.best(withValue(i, mid)) === k) good = mid; else bad = mid;
+      }
+      out.push(`At ${value(f, bad)} the answer becomes “${P.classes[Engine.best(withValue(i, bad))]}”.`);
+    }
+    return out;
+  }
+
+  function ticks(lo, hi) {
+    const raw = (hi - lo) / 3, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw);
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(+v.toPrecision(12));
+    return out;
+  }
+
+  function draw(i, xs, ys, f, name) {
+    let lo = isClass ? 0 : Math.min(...ys), hi = isClass ? 1 : Math.max(...ys);
+    if (hi === lo) { lo -= Math.abs(lo) * 0.1 || 1; hi += Math.abs(hi) * 0.1 || 1; }
+    const marks = isClass ? [0, 0.5, 1] : ticks(lo, hi), label = v => (isClass ? percent(v) : money(v));
+    const left = Math.min(width * 0.35, 14 + Math.max(...marks.map(v => label(v).length)) * 7.4), right = 14, top = 30, base = 190;
+    const X = v => left + (v - f.min) / (f.max - f.min) * (width - left - right), Y = v => base - (v - lo) / (hi - lo) * (base - top);
+    const s = svg('svg', { role: 'img', 'aria-label': `How ${name} changes with ${f.label}, from ${label(ys[0])} at ${value(f, f.min)} to ${label(ys[ys.length - 1])} at ${value(f, f.max)}` });
+    for (const v of marks) s.append(svg('line', { class: 'grid', x1: left, x2: width - right, y1: Y(v), y2: Y(v) }), svg('text', { x: left - 10, y: Y(v) + 4, 'text-anchor': 'end' }, label(v)));
+    s.append(svg('path', { class: 'line', d: xs.map((v, q) => (q ? 'L' : 'M') + X(v).toFixed(1) + ' ' + Y(ys[q]).toFixed(1)).join('') }));
+    s.append(svg('text', { x: left, y: base + 20 }, value(f, f.min)), svg('text', { x: width - right, y: base + 20, 'text-anchor': 'end' }, value(f, f.max)));
+    const at = x[i] === null ? null : Math.min(f.max, Math.max(f.min, x[i]));
+    if (at !== null) {
+      const here = score(withValue(i, at), Engine.best(ask(x))), cx = X(at), cy = Math.min(base, Math.max(top, Y(here)));
+      s.append(svg('line', { class: 'at', x1: cx, x2: cx, y1: 22, y2: base }), svg('circle', { class: 'dot', cx, cy, r: 6 }));
+      const tag = svg('text', { x: cx, y: 16, 'text-anchor': cx < left + 40 ? 'start' : cx > width - 60 ? 'end' : 'middle' }, label(here));
+      tag.style.fontWeight = '650'; tag.style.fill = 'var(--ink)';
+      s.append(tag);
+    }
+    if (!slide || slide.dataset.i !== String(i)) {
+      slide = el('input', { type: 'range', id: 'slide' });
+      slide.dataset.i = i;
+      slide.setAttribute('aria-label', f.label);
+      slide.addEventListener('input', () => { x[i] = +(+slide.value).toFixed(f.decimals); fill(i); update(); });
+      slide.min = f.min; slide.max = f.max; slide.step = 10 ** -f.decimals;
+      plot.replaceChildren(s, slide);
+    } else plot.firstChild.replaceWith(s);
+    slide.value = at ?? f.typical;
+    slide.style.left = left - 8 + 'px';
+    slide.style.width = width - left - right + 16 + 'px';
+  }
+
+  function choices(i, k) {
+    slide = null;
+    const f = inputs[i], all = f.choices.map(([v, name]) => { const y = withValue(i, v); return { v, name, y: score(y, k), c: isClass ? Engine.best(y) : 0 }; });
+    const top = isClass ? 1 : Math.max(...all.map(a => Math.abs(a.y)), 1e-9);
+    plot.replaceChildren(el('div', { className: 'pickers' }, ...all.map(a => {
+      const bar = el('i', {}); if (a.y === null) bar.hidden = true; else bar.style.width = Math.max(0, a.y) / top * 100 + '%';
+      const text = a.y === null ? P.classes[a.c] : isClass ? percent(a.y) : money(a.y);
+      const b = el('button', { type: 'button' }, el('span', { textContent: a.name }), el('span', {}, bar), el('b', { textContent: text }));
+      b.setAttribute('aria-pressed', x[i] === a.v);
+      b.addEventListener('click', () => { x[i] = a.v; fill(i); update(); setTimeout(() => plot.querySelector('[aria-pressed="true"]')?.focus(), 60); });
+      return b;
+    })));
+    const other = isClass ? all.filter(a => a.c !== k) : [];
+    says.textContent = !isClass ? 'Pick one to try it. Everything else stays as you set it.' : other.length ? other.slice(0, 3).map(a => `With “${a.name}” the answer becomes “${P.classes[a.c]}”.`).join(' ') : `Changing only this never changes the answer from “${P.classes[k]}”.`;
+  }
+
+  // --- About ---------------------------------------------------------------------------------
+
+  $('facts').append(el('h2', { textContent: 'About this model' }), ...[
+    ...P.facts,
+    P.sure ? 'The percentages show how sure the model is. They are not a promise.' : '',
+    'It only knows what was in its training data, and it can be wrong. Do not use it alone for health, money or legal decisions.',
+    'What you enter stays on this page. The page cannot send anything anywhere, and it works offline.',
+  ].filter(Boolean).map(t => el('p', { textContent: t })), el('p', {}, `Made on ${P.made} with `, el('a', { href: 'https://github.com/Thinuda-GIT/modelpage', textContent: 'modelpage' }), '.'));
+  update();
+})();
+</script>
+</body>
+</html>

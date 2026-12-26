@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "modelpage"
+version = "1.0.0"
+description = "Turn a trained scikit-learn model into one web page that anyone can open and use, even offline."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Thinuda Weththasingha" }]
+keywords = ["scikit-learn", "machine-learning", "deployment", "html", "offline"]
+dependencies = ["numpy>=1.24", "scikit-learn>=1.7"]
+
+[project.urls]
+Homepage = "https://thinuda-git.github.io/modelpage/"
+Source = "https://github.com/Thinuda-GIT/modelpage"
+
+[tool.setuptools]
+packages = ["modelpage"]
+
+[tool.setuptools.package-data]
+modelpage = ["*.js", "*.css", "*.html"]

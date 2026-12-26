@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; connect-src 'none'; form-action 'none'">
+  <title>modelpage: turn a trained model into a web page</title>
+  <meta name="description" content="One line of Python turns a scikit-learn model into a web page that anyone can open and use, even offline.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314213d'/%3E%3Cpath d='M7 22 13 13l5 5 7-10' fill='none' stroke='%23ffc145' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main>
+    <section class="split">
+      <div class="in">
+        <div class="bar">
+          <p class="name">modelpage</p>
+          <a href="https://github.com/Thinuda-GIT/modelpage">Source code</a>
+        </div>
+        <h1>Your trained model, as a web page</h1>
+        <p class="lead">One line of Python makes a file that anyone can open.</p>
+        <fieldset id="kinds">
+          <legend>Pick an example</legend>
+          <label><input type="radio" name="kind" value="flat" checked><span>A price</span></label>
+          <label><input type="radio" name="kind" value="wine"><span>A kind of wine</span></label>
+          <label><input type="radio" name="kind" value="message"><span>A message</span></label>
+        </fieldset>
+        <pre class="scroll" tabindex="0" aria-label="Python code"><code id="code"></code></pre>
+        <p class="go"><a class="press" id="open" href="examples/flat.html">Open this page</a> <a href="#get">Get modelpage</a></p>
+      </div>
+      <iframe id="page" src="examples/flat.html" title="The page this code makes"></iframe>
+    </section>
+
+    <section class="part">
+      <h2>What people can do with your page</h2>
+      <dl>
+        <div><dt>Get an answer</dt><dd>They fill in a form made from your columns. It starts at typical values, so it always shows something sensible.</dd></div>
+        <div><dt>See why</dt><dd>The page lists which values moved the answer, and by how much.</dd></div>
+        <div><dt>Ask “what if?”</dt><dd>They drag one value and see where the answer changes.</dd></div>
+        <div><dt>Know when to doubt it</dt><dd>It warns them when a value is outside what the model has seen, and says how often it was right on new rows.</dd></div>
+      </dl>
+    </section>
+
+    <section class="part">
+      <h2>The same answers as Python</h2>
+      <div class="two">
+        <p>The page runs your own model in the browser. The tests compare 203 different models with scikit-learn, 68,859 predictions in all, and allow no difference beyond rounding.</p>
+        <p>Every page also checks itself. Before it answers, it runs 25 made-up rows and compares them with what your model said. If one is different, it refuses to answer.</p>
+      </div>
+    </section>
+
+    <section class="part">
+      <h2>What you can turn into a page</h2>
+      <dl class="list">
+        <div><dt>Models</dt><dd>Linear and logistic regression, decision trees, random forests, gradient boosting, AdaBoost, support vector machines, nearest neighbours, naive Bayes, neural networks (MLP), k-means, voting, stacking, bagging, calibrated models, XGBoost and LightGBM.</dd></div>
+        <div><dt>Steps before the model</dt><dd>Pipelines and column transformers with scaling, filling gaps, one-hot, ordinal and target encoding, PCA, feature selection, polynomials, bins, word counts and TF-IDF.</dd></div>
+        <div><dt>Not yet</dt><dd>PyTorch, Keras, images, custom Python functions and models that predict several things at once. You get a clear message, not a broken page.</dd></div>
+      </dl>
+    </section>
+
+    <section class="part">
+      <h2>What is inside the file</h2>
+      <div class="two">
+        <p>The model, and the range and typical value of each column. No training rows. Nearest-neighbour models and support vector machines are the exception, because they are made of rows. You get a warning before you share those.</p>
+        <p>What people type stays on their device. The page is not allowed to connect to anything, so it needs no server, costs nothing to host and works with the internet off.</p>
+      </div>
+    </section>
+
+    <section class="part" id="get">
+      <h2>Get modelpage</h2>
+      <pre class="scroll" tabindex="0" aria-label="Install command"><code>pip install git+https://github.com/Thinuda-GIT/modelpage</code></pre>
+      <p>Then add one line after you train your model:</p>
+      <pre class="scroll" tabindex="0" aria-label="Python code"><code>from modelpage import make_page
+make_page(model, X, "model.html")</code></pre>
+      <p>It works with scikit-learn 1.7 or newer. The <a href="https://github.com/Thinuda-GIT/modelpage#readme">guide</a> shows how to add nicer names, units and your test results.</p>
+    </section>
+  </main>
+  <script src="site.js"></script>
+</body>
+</html>
