@@ -15,6 +15,7 @@ import numpy as np
 import pandas as pd
 from sklearn.compose import make_column_selector, make_column_transformer
 from sklearn.ensemble import RandomForestClassifier
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LinearRegression, LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
@@ -42,9 +43,27 @@ class Page(unittest.TestCase):
 
     def test_every_page_passes_its_own_check(self):
         """What a visitor's browser does first: run the made-up rows and compare with the original model."""
+        pages = self.check((name, m, pd.Series(X) if isinstance(X, list) else X) for name, m, X in cases())
+        print(f"{len(pages)} pages passed their own check")
+
+    def test_gaps_between_words(self):
+        """A missing word is NaN in most tables and None in some. The page must treat both like the model does."""
+        r = np.random.default_rng(4)
+        heating = r.choice(["gas", "electric", ""], 300)
+        for gap in (np.nan, None):
+            X = pd.DataFrame({"area": r.normal(80, 20, 300), "heating": pd.Series([w or gap for w in heating], dtype=object)})
+            y = ((X.area > 80) | X.heating.isna()).astype(int)
+            encoder = lambda: make_column_transformer((OneHotEncoder(handle_unknown="ignore"), ["heating"]), remainder="passthrough")
+            fill = make_column_transformer((make_pipeline(SimpleImputer(missing_values=gap, strategy="most_frequent"), OneHotEncoder()), ["heating"]), remainder="passthrough")
+            pages = self.check([(f"{gap} category", make_pipeline(encoder(), LogisticRegression(max_iter=5000)).fit(X, y), X),
+                                (f"{gap} filled", make_pipeline(fill, LogisticRegression(max_iter=5000)).fit(X, y), X),
+                                (f"{gap} array", make_pipeline(OneHotEncoder(handle_unknown="ignore"), LogisticRegression()).fit(X[["heating"]].to_numpy(), y), X[["heating"]].to_numpy())])
+            for p in pages:
+                self.assertTrue(any(row[-1] is None for row in p["probes"]), p["name"])
+
+    def check(self, models):
         pages = []
-        for name, m, X in cases():
-            X = pd.Series(X) if isinstance(X, list) else X
+        for name, m, X in models:
             make_page(m, X, self.out)
             d = data_in(self.out)[1]
             pages.append({k: d[k] for k in ("model", "probes", "expect", "close", "kind", "sure")} | {"name": name})
@@ -61,7 +80,7 @@ console.log(JSON.stringify(bad));"""
         got = subprocess.run(["node", "-e", script, str(ENGINE), str(box)], capture_output=True, text=True)
         self.assertEqual(got.returncode, 0, got.stderr[:700])
         self.assertEqual(json.loads(got.stdout), [])
-        print(f"{len(pages)} pages passed their own check")
+        return pages
 
     def test_keeps_the_rows_out(self):
         r = np.random.default_rng(1)

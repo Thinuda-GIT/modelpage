@@ -140,14 +140,15 @@ class _Table:
             self.names = [str(c) for c in X.columns]
             self.cols = [X.iloc[:, j] for j in range(X.shape[1])]
         else:
-            X = np.asarray(X if not hasattr(X, "tolist") else X.tolist(), dtype=None)
+            if not (isinstance(X, np.ndarray) and X.dtype.kind in "fiub"):
+                X = np.asarray(X.tolist() if hasattr(X, "tolist") else X, dtype=object)
             if X.ndim == 1:
-                if X.dtype.kind not in "OU":
+                if not len(X) or not isinstance(X[0], str):
                     raise ValueError("X must be a table (rows and columns) or a list of texts.")
                 self.names, self.cols = ["text"], [X]
             else:
                 self.names = [f"Input {j + 1}" for j in range(X.shape[1])]
-                self.cols = [X[:, j] for j in range(X.shape[1])]
+                self.cols = [_column(X[:, j]) for j in range(X.shape[1])]
         self.X, self.model, self.flat = X, model, not self.pandas and np.ndim(X) == 1
         self.fills_gaps = '"op": "impute"' in json.dumps(node)
         texts, keys, used = {}, {}, set()
@@ -163,6 +164,9 @@ class _Table:
             yes_no = kind in ("bool", "boolean")
             self.kinds.append("text" if j in texts else "choice" if j in keys or yes_no else "number")
         self.values, self.typical, self.gaps = zip(*(self._read(j) for j in range(len(self.names))))
+        # how this table writes a missing value: older pandas tables use NaN between words, some people use None
+        self.marks = [next((v for v in self.cols[j] if _plain(v) is None), np.nan) if self.gaps[j] and k == "choice" else np.nan
+                      for j, k in enumerate(self.kinds)]
         self.blank = [self._may_be_blank(j) for j in range(len(self.names))]
 
     def __len__(self):
@@ -210,7 +214,8 @@ class _Table:
             return [r[0] for r in rows]
         if not self.pandas:
             numbers = all(k == "number" for k in self.kinds)
-            return np.array([[np.nan if v is None else v for v in r] for r in rows], dtype=float if numbers else object)
+            return np.array([[self.marks[j] if v is None else v for j, v in enumerate(r)] for r in rows],
+                            dtype=float if numbers else object)
         import pandas as pd
         out = {}
         for j, c in enumerate(self.X.columns):
@@ -219,8 +224,8 @@ class _Table:
                 s = pd.Series([self.X[c].iloc[0]] * len(rows), dtype=self.X[c].dtype)
             elif self.kinds[j] == "number":
                 s = pd.Series(values, dtype="float64")
-            elif None in values and self.X[c].dtype == bool:
-                s = pd.Series(values, dtype=object)  # as bool, an unknown value would quietly become False
+            elif None in values and self.X[c].dtype in (object, bool):  # as bool, an unknown value would quietly become False
+                s = pd.Series([self.marks[j] if v is None else v for v in values], dtype=object)
             else:
                 s = pd.Series(values, dtype=self.X[c].dtype)
             out[c] = s
@@ -257,6 +262,12 @@ class _Table:
             v = self.values[j]
             d.update(min=float(v.min()), max=float(v.max()), decimals=_decimals(v))
         return d
+
+
+def _column(c):
+    """Numbers as numbers. Words stay as they are, because a gap between them would become the word "nan"."""
+    plain = c if c.dtype != object else np.asarray(c.tolist())
+    return c if plain.dtype.kind in "OUS" else plain
 
 
 def _decimals(v):
